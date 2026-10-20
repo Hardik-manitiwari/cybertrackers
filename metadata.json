@@ -1,0 +1,6 @@
+{
+  "name": "CivicBihar",
+  "description": "Bihar District & Municipal Grievance Command System (BPGRA 2015). Real-time civic complaint monitoring, SLA compliance, inter-departmental workflows, and citizen tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
