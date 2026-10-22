@@ -1,16 +1,21 @@
 # CivicBihar
 
-CivicBihar is organized as two separate applications:
+CivicBihar helps explore and review civic reports through a web dashboard. The
+project has two parts:
 
-- `frontend/`: React, TypeScript, and Vite dashboard.
-- `backend/`: FastAPI service with a SQLite database and dataset importer.
+- **Frontend** (`frontend/`): the dashboard, built with React, TypeScript, and
+  Vite.
+- **Backend** (`backend/`): the Python API, SQLite database, and dataset
+  importer.
 
-## Run locally
+## Get started
 
-Requires Node.js and Python 3.10 or later. Start the backend and frontend in
-separate terminals from the project root.
+You’ll need Node.js and Python 3.10 or newer. Run the backend and frontend in
+separate PowerShell terminals, starting from the project folder.
 
-### 1. Backend
+### Start the backend
+
+In the first terminal:
 
 ```powershell
 cd backend
@@ -20,14 +25,24 @@ python -m pip install -r requirements.txt
 python -m uvicorn app:app --reload --port 8000
 ```
 
-The API documentation is at `http://127.0.0.1:8000/docs`. SQLite is created at
-`backend/civicbihar.db` by default. Set `CIVICBIHAR_DB` to change its location.
-For optional hosted AI analysis, set `GEMINI_API_KEY` in the backend terminal
-before starting Uvicorn. In PowerShell, run `$env:GEMINI_API_KEY = "your-key"`
-in the backend terminal; optionally set `GEMINI_MODEL` (default
-`gemini-flash-latest`). Never put the key in frontend configuration or commit it.
+Once it’s running, you can view the API docs at
+`http://127.0.0.1:8000/docs`. The app creates its SQLite database at
+`backend/civicbihar.db` by default. To use a different location, set
+`CIVICBIHAR_DB`.
 
-### 2. Frontend
+AI analysis is optional. To enable it, set `GEMINI_API_KEY` in this terminal
+before starting the backend:
+
+```powershell
+$env:GEMINI_API_KEY = "your-key"
+```
+
+You can also set `GEMINI_MODEL`; it defaults to `gemini-flash-latest`. Keep the
+key out of frontend configuration and never commit it.
+
+### Start the frontend
+
+Open a second terminal:
 
 ```powershell
 cd frontend
@@ -35,44 +50,48 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`. Vite proxies `/api` requests to
-`http://127.0.0.1:8000`; copy `frontend/.env.example` to `frontend/.env.local`
-to override `CIVICBIHAR_API_URL`. For a direct API connection instead of the
-proxy, set `VITE_API_BASE_URL`.
+Then visit `http://localhost:3000`. The frontend sends `/api` requests to the
+backend at `http://127.0.0.1:8000` by default. To change that proxy target, copy
+`frontend/.env.example` to `frontend/.env.local` and set `CIVICBIHAR_API_URL`.
+If you’re connecting directly to an API without the proxy, set
+`VITE_API_BASE_URL` instead.
 
-The app opens in **Demo mode**, a guided walkthrough using the official query
-terms, backend rule-based analysis, and clearly labelled illustrative sample
-posts. Demo analysis is stateless; changing a sample issue's status only updates
-the browser session. Choose **Explore app** to access all existing screens. That
-mode is labelled as a prototype because most legacy dashboards still use mock
-data. The **Imported Dataset Reports** screen reads and updates actual imported
-records through the Python API. It can also explicitly send report text to
-Google Gemini for contextual sentiment, severity/urgency estimates, and
-meaning-based duplicate grouping (50 records per batch). Selected
-JPEG/PNG/WebP/MP4/WebM/MOV files (up to 14 MB) can be sent separately for
-visual analysis; media files are not retained by the backend, though the
-resulting text analysis is stored with the report. Gemini requires a configured
-key and network access. The Trends screen summarizes
-imported report dates and Gemini results; spikes are simple 7-day count signals,
-not forecasts.
-Reports can be added directly from the Imported Dataset Reports screen; source,
-location, and department are optional, and duplicate records are not added.
+## Explore the app
 
-AI analysis is opt-in because report text/media is transmitted to Google. The
-priority score is a transparent heuristic combining model-estimated severity
-(55%), urgency (30%), and repeated reports (15%); engagement is not scored
-because imported engagement data is not currently modeled. Similarity groups
-are suggestions for human review, limited to each analyzed batch.
+The app opens in **Demo mode**, a guided walkthrough with labelled sample
+reports and rule-based analysis. Demo mode doesn’t save changes to the
+backend—changing a sample issue’s status only affects your current browser
+session.
 
-## Import dataset
+Choose **Explore app** to browse the other screens. Most of these dashboards are
+still prototypes and use mock data. **Imported Dataset Reports** is connected to
+the Python API and works with records you’ve imported. You can also add reports
+there; source, location, and department are optional, and duplicate records
+aren’t added.
 
-Run from the project root:
+The Imported Dataset Reports screen can optionally send report text to Google
+Gemini for sentiment, severity, and urgency estimates, and to group similar
+reports. Analysis runs in batches of up to 50 records. You can also choose
+JPEG, PNG, WebP, MP4, WebM, or MOV files up to 14 MB for visual analysis. Media
+files aren’t kept by the backend, but the resulting text analysis is saved with
+the report. Gemini needs a configured API key and an internet connection.
+
+AI analysis is opt-in because it sends report text or selected media to Google.
+Priority scores are estimates based on severity (55%), urgency (30%), and repeat
+reports (15%); engagement isn’t included. Similar-report groups are suggestions
+for a person to review, and only compare reports in the same analysis batch.
+The Trends screen summarizes report dates and Gemini results. Its 7-day spikes
+are simple count signals, not forecasts.
+
+## Import a dataset
+
+From the project folder, run the importer with your CSV, JSON, or JSONL file:
 
 ```powershell
 python backend\import_data.py path\to\dataset.csv
 ```
 
-The importer accepts CSV, JSON, and JSONL, recognizes common text and metadata
-column names, and preserves each source row. Rows without recognizable text are
-skipped; repeated source IDs are ignored. Topic hints from `hashtags.txt` are
-keyword matches, not AI classifications.
+The importer recognizes common names for text and metadata columns and
+preserves each source row. Rows without recognizable report text are skipped,
+and repeated source IDs are ignored. Topic hints from `hashtags.txt` are based
+on keyword matches, not AI classification.
